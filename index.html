@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KODO CAPITAL — Precision Finance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'serif'],
+            playfair: ['"Playfair Display"', 'serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+          colors: {
+            ink: '#0a0a0a',
+            paper: '#f5f2ec',
+            cream: '#ede8df',
+            ash: '#8a8880',
+            slate: '#3a3835',
+            red: '#c8302a',
+            'red-dim': '#8c2420',
+            gold: '#b8a070',
+          },
+          animation: {
+            'ticker': 'ticker 22s linear infinite',
+            'fade-up': 'fadeUp 0.8s ease forwards',
+            'line-grow': 'lineGrow 1.2s ease forwards',
+            'count-up': 'countUp 0.3s ease',
+          },
+          keyframes: {
+            ticker: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            lineGrow: {
+              '0%': { width: '0%' },
+              '100%': { width: '100%' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #f5f2ec; color: #0a0a0a; }
+
+    ::selection { background: #c8302a; color: #f5f2ec; }
+
+    /* NAV */
+    .nav-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #3a3835;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: #c8302a; }
+
+    /* TICKER */
+    .ticker-wrap { overflow: hidden; background: #0a0a0a; border-top: 1px solid #1e1e1e; }
+    .ticker-track { display: flex; width: max-content; animation: ticker 22s linear infinite; }
+    .ticker-item { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: #8a8880; padding: 0.35rem 2.5rem; white-space: nowrap; }
+    .ticker-item .up { color: #4caf7d; }
+    .ticker-item .dn { color: #c8302a; }
+
+    /* HERO */
+    .hero-grid { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 0; }
+    .divider-v { background: #3a3835; }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #8a8880;
+    }
+
+    /* RULE */
+    .rule { border: none; border-top: 1px solid #3a3835; }
+
+    /* SERVICE CARD */
+    .svc-card {
+      border-top: 1px solid #3a3835;
+      padding: 2.5rem 0 2.5rem;
+      transition: background 0.25s;
+      cursor: default;
+    }
+    .svc-card:hover { background: #0a0a0a; color: #f5f2ec; padding-left: 1.5rem; padding-right: 1.5rem; margin-left: -1.5rem; margin-right: -1.5rem; }
+    .svc-card:hover .svc-num { color: #c8302a; }
+    .svc-card:hover .svc-tag { color: #8a8880; }
+
+    /* STAT */
+    .stat-block { border-left: 2px solid #c8302a; padding-left: 1.5rem; }
+
+    /* FAQ */
+    .faq-item { border-top: 1px solid #3a3835; }
+    .faq-q { font-family: 'DM Serif Display', serif; font-size: 1.15rem; cursor: pointer; padding: 1.4rem 0; display: flex; justify-content: space-between; align-items: center; }
+    .faq-a { font-family: 'Space Mono', monospace; font-size: 0.75rem; line-height: 1.85; color: #3a3835; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; }
+    .faq-a.open { max-height: 300px; padding-bottom: 1.4rem; }
+    .faq-icon { font-size: 1.2rem; color: #c8302a; transition: transform 0.3s; flex-shrink: 0; }
+    .faq-icon.rotated { transform: rotate(45deg); }
+
+    /* GAME */
+    #game-canvas { display: block; background: #0d0d0d; border: 1px solid #2a2a2a; cursor: crosshair; }
+
+    /* FOOTER */
+    .footer-link { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; color: #8a8880; transition: color 0.2s; }
+    .footer-link:hover { color: #f5f2ec; }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.75s ease, transform 0.75s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* NOISE overlay on hero */
+    .noise-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-size: 180px;
+      opacity: 0.4;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .divider-v { display: none; }
+    }
+
+    /* CTA BUTTON */
+    .btn-primary {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: #0a0a0a;
+      color: #f5f2ec;
+      padding: 0.85rem 2.4rem;
+      border: 1px solid #0a0a0a;
+      transition: background 0.2s, color 0.2s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #c8302a; border-color: #c8302a; }
+
+    .btn-outline {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: transparent;
+      color: #0a0a0a;
+      padding: 0.85rem 2.4rem;
+      border: 1px solid #0a0a0a;
+      transition: background 0.2s, color 0.2s;
+      display: inline-block;
+    }
+    .btn-outline:hover { background: #0a0a0a; color: #f5f2ec; }
+
+    /* Big italic quote */
+    .pull-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.8rem, 5vw, 3.8rem); line-height: 1.15; }
+
+    /* number large */
+    .big-num { font-family: 'DM Serif Display', serif; font-size: clamp(2.8rem, 7vw, 6rem); line-height: 1; }
+
+    /* index tag */
+    .idx { font-family: 'Space Mono', monospace; font-size: 0.6rem; vertical-align: super; color: #8a8880; margin-right: 0.3rem; }
+
+    /* Horizontal marquee text */
+    .marquee-text { font-family: 'DM Serif Display', serif; font-style: italic; font-size: clamp(3rem, 8vw, 7rem); white-space: nowrap; color: #ede8df; -webkit-text-stroke: 1px #3a3835; }
+    .marquee-track { display: flex; overflow: hidden; }
+    .marquee-inner { display: flex; animation: ticker 18s linear infinite; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════════════════════ -->
+<nav class="sticky top-0 z-50 bg-paper border-b border-slate" style="border-color:#3a3835">
+  <div class="max-w-screen-xl mx-auto px-6 md:px-12 h-14 flex items-center justify-between">
+    <a href="#" class="font-display text-ink text-lg tracking-tight">KODO<span class="text-red">.</span></a>
+    <div class="hidden md:flex items-center gap-10">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#mission" class="nav-link">Philosophy</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <a href="#game" class="nav-link">Game</a>
+    </div>
+    <a href="#contact" class="btn-primary text-xs" style="padding: 0.55rem 1.4rem;">Get Started</a>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <!-- doubled for seamless loop -->
+    <span class="ticker-item">KODO CAPITAL &nbsp;·&nbsp; PRECISION FINANCE &nbsp;·&nbsp;</span>
+    <span class="ticker-item">JPX <span class="up">▲ +1.24%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">NYSE <span class="up">▲ +0.87%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">FTSE <span class="dn">▼ −0.31%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">NASDAQ <span class="up">▲ +2.05%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">DAX <span class="up">▲ +0.58%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">SGX <span class="dn">▼ −0.14%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">HANG SENG <span class="up">▲ +1.77%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">BTC/USD <span class="up">▲ +3.11%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">GOLD <span class="dn">▼ −0.09%</span> &nbsp;·&nbsp;</span>
+    <!-- repeat -->
+    <span class="ticker-item">KODO CAPITAL &nbsp;·&nbsp; PRECISION FINANCE &nbsp;·&nbsp;</span>
+    <span class="ticker-item">JPX <span class="up">▲ +1.24%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">NYSE <span class="up">▲ +0.87%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">FTSE <span class="dn">▼ −0.31%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">NASDAQ <span class="up">▲ +2.05%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">DAX <span class="up">▲ +0.58%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">SGX <span class="dn">▼ −0.14%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">HANG SENG <span class="up">▲ +1.77%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">BTC/USD <span class="up">▲ +3.11%</span> &nbsp;·&nbsp;</span>
+    <span class="ticker-item">GOLD <span class="dn">▼ −0.09%</span> &nbsp;·&nbsp;</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO — LOGO LOCKUP
+═══════════════════════════════════════════════════════════ -->
+<section class="relative bg-ink overflow-hidden" style="min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+  <div class="noise-overlay"></div>
+
+  <div class="absolute top-8 left-6 md:left-12 z-10">
+    <div class="section-label text-ash" style="letter-spacing:0.2em">Est. 2026</div>
+  </div>
+  <div class="absolute top-8 right-6 md:right-12 z-10">
+    <div class="section-label text-ash" style="letter-spacing:0.2em">BGC · SG · TYO</div>
+  </div>
+
+  <div class="relative z-10 flex flex-col items-center text-center px-6">
+    <div style="width:1px; height:80px; background:#3a3835; margin-bottom:2.5rem;"></div>
+    <h1 class="font-display text-paper" style="font-size: clamp(6rem, 22vw, 18rem); line-height: 0.88; letter-spacing:-0.02em;">
+      KO<span style="color:#c8302a; font-style:italic;">DO</span>
+    </h1>
+    <div class="font-mono text-ash mt-4 mb-8" style="font-size:0.68rem; letter-spacing:0.55em; text-transform:uppercase;">Capital &nbsp;·&nbsp; Precision Finance</div>
+    <p class="font-mono text-ash max-w-sm" style="font-size:0.7rem; letter-spacing:0.06em; line-height:2;">
+      We don't follow the market.<br/>We decode it.
+    </p>
+    <div style="width:1px; height:80px; background:#3a3835; margin-top:2.5rem;"></div>
+    <div class="flex gap-4 flex-wrap justify-center mt-6">
+      <a href="#services" class="btn-primary">Our Services</a>
+      <a href="#mission" class="btn-outline" style="color:#f5f2ec; border-color:#3a3835">Our Philosophy</a>
+    </div>
+  </div>
+
+  <div class="absolute bottom-8 left-0 right-0 flex justify-center z-10">
+    <div class="font-mono text-ash flex flex-col items-center gap-2" style="font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase;">
+      <span>Scroll</span>
+      <span style="font-size:1rem; color:#3a3835;">↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ABOUT / STATS
+═══════════════════════════════════════════════════════════ -->
+<section id="about" class="max-w-screen-xl mx-auto px-6 md:px-12 py-28">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24 items-start">
+    <div class="reveal">
+      <div class="section-label mb-4">01 &nbsp;/&nbsp; About</div>
+      <h2 class="font-display text-ink mb-8" style="font-size:clamp(2rem,4.5vw,3.5rem); line-height:1.05;">
+        Built for those who<br/>
+        <em style="color:#c8302a">demand more</em><br/>
+        from their capital.
+      </h2>
+      <p class="font-mono text-ash text-xs leading-loose mb-8" style="letter-spacing:0.04em">
+        Kodo Capital was founded on the belief that sophisticated financial strategy should not be the exclusive domain of bulge-bracket banks. We bring the rigour of a global institution to every client relationship — regardless of scale.
+      </p>
+      <div class="space-y-3">
+        <div class="font-mono text-xs text-ash flex gap-3" style="letter-spacing:0.04em"><span class="text-red mt-0.5">→</span> Proprietary KODO risk-scoring algorithm trained on 40+ years of APAC data</div>
+        <div class="font-mono text-xs text-ash flex gap-3" style="letter-spacing:0.04em"><span class="text-red mt-0.5">→</span> Zero-conflict advisory — we hold no proprietary positions in client assets</div>
+        <div class="font-mono text-xs text-ash flex gap-3" style="letter-spacing:0.04em"><span class="text-red mt-0.5">→</span> Real-time portfolio visibility through our encrypted client portal</div>
+        <div class="font-mono text-xs text-ash flex gap-3" style="letter-spacing:0.04em"><span class="text-red mt-0.5">→</span> Bilingual advisors across EN · JP · ZH · FIL</div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="section-label text-ash mb-8">Key Figures — FY 2025</div>
+      <div class="grid grid-cols-2 gap-x-8 gap-y-10">
+        <div class="stat-block">
+          <div class="big-num text-ink">₱<span id="stat1">0</span>B</div>
+          <div class="section-label text-ash mt-2">Assets Under<br/>Management</div>
+        </div>
+        <div class="stat-block">
+          <div class="big-num text-ink"><span id="stat2">0</span>+</div>
+          <div class="section-label text-ash mt-2">Institutional<br/>Clients</div>
+        </div>
+        <div class="stat-block">
+          <div class="big-num text-ink"><span id="stat3">0</span>%</div>
+          <div class="section-label text-ash mt-2">Average Portfolio<br/>Return (3yr)</div>
+        </div>
+        <div class="stat-block">
+          <div class="big-num text-ink"><span id="stat4">0</span></div>
+          <div class="section-label text-ash mt-2">Countries<br/>Served</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SERVICES
+═══════════════════════════════════════════════════════════ -->
+<section id="services" class="max-w-screen-xl mx-auto px-6 md:px-12 py-28">
+  <div class="flex items-end justify-between mb-16 reveal">
+    <div>
+      <div class="section-label mb-4">02 &nbsp;/&nbsp; What We Do</div>
+      <h2 class="font-display text-ink" style="font-size:clamp(2.2rem,5vw,4rem); line-height:1.05;">Services</h2>
+    </div>
+    <div class="hidden md:block font-mono text-xs text-ash text-right max-w-xs" style="letter-spacing:0.04em">
+      Every engagement is bespoke. No templates, no cookie-cutter portfolios.
+    </div>
+  </div>
+
+  <div id="svc-list">
+    <div class="svc-card reveal" style="transition-delay:0.05s">
+      <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+        <div class="svc-num font-mono text-xs text-ash w-10 shrink-0 mt-1" style="letter-spacing:0.15em">01</div>
+        <div class="flex-1">
+          <h3 class="font-display text-2xl md:text-3xl mb-3">Wealth Management</h3>
+          <p class="font-mono text-xs text-ash leading-loose max-w-2xl" style="letter-spacing:0.04em">Holistic portfolio construction across equities, fixed income, real assets, and alternative investments. Continuous rebalancing driven by the KODO Risk Engine to align with evolving life goals and market conditions.</p>
+        </div>
+        <div class="svc-tag font-mono text-xs text-ash shrink-0" style="letter-spacing:0.1em">HNI &middot; Family Office</div>
+      </div>
+    </div>
+
+    <div class="svc-card reveal" style="transition-delay:0.1s">
+      <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+        <div class="svc-num font-mono text-xs text-ash w-10 shrink-0 mt-1" style="letter-spacing:0.15em">02</div>
+        <div class="flex-1">
+          <h3 class="font-display text-2xl md:text-3xl mb-3">Institutional Asset Management</h3>
+          <p class="font-mono text-xs text-ash leading-loose max-w-2xl" style="letter-spacing:0.04em">Mandate-driven strategies for pension funds, endowments, insurance reserves, and sovereign vehicles. Rigorous compliance framework, transparent reporting, and custody-independent oversight.</p>
+        </div>
+        <div class="svc-tag font-mono text-xs text-ash shrink-0" style="letter-spacing:0.1em">Institutional</div>
+      </div>
+    </div>
+
+    <div class="svc-card reveal" style="transition-delay:0.15s">
+      <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+        <div class="svc-num font-mono text-xs text-ash w-10 shrink-0 mt-1" style="letter-spacing:0.15em">03</div>
+        <div class="flex-1">
+          <h3 class="font-display text-2xl md:text-3xl mb-3">Corporate Treasury Advisory</h3>
+          <p class="font-mono text-xs text-ash leading-loose max-w-2xl" style="letter-spacing:0.04em">Optimise idle capital, manage FX exposure, and design short- to medium-term liquidity strategies for corporations. We work alongside CFO teams as an embedded strategic partner — not just a vendor.</p>
+        </div>
+        <div class="svc-tag font-mono text-xs text-ash shrink-0" style="letter-spacing:0.1em">Corporate</div>
+      </div>
+    </div>
+
+    <div class="svc-card reveal" style="transition-delay:0.2s">
+      <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+        <div class="svc-num font-mono text-xs text-ash w-10 shrink-0 mt-1" style="letter-spacing:0.15em">04</div>
+        <div class="flex-1">
+          <h3 class="font-display text-2xl md:text-3xl mb-3">Private Credit & Structured Finance</h3>
+          <p class="font-mono text-xs text-ash leading-loose max-w-2xl" style="letter-spacing:0.04em">Direct lending, mezzanine financing, and bespoke structured products for growth companies that need capital beyond what traditional banks provide. Our credit team has deployed over ₱2B across Southeast Asia.</p>
+        </div>
+        <div class="svc-tag font-mono text-xs text-ash shrink-0" style="letter-spacing:0.1em">Growth Co.</div>
+      </div>
+    </div>
+
+    <div class="svc-card reveal" style="transition-delay:0.25s">
+      <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+        <div class="svc-num font-mono text-xs text-ash w-10 shrink-0 mt-1" style="letter-spacing:0.15em">05</div>
+        <div class="flex-1">
+          <h3 class="font-display text-2xl md:text-3xl mb-3">Quantitative Research & Market Intelligence</h3>
+          <p class="font-mono text-xs text-ash leading-loose max-w-2xl" style="letter-spacing:0.04em">Subscription-based access to KODO Intelligence Reports — deep-dive APAC sector analyses, macro outlooks, and thematic investment briefs published bi-weekly by our in-house research desk.</p>
+        </div>
+        <div class="svc-tag font-mono text-xs text-ash shrink-0" style="letter-spacing:0.1em">Research</div>
+      </div>
+    </div>
+    <div class="border-t" style="border-color:#3a3835"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PULL QUOTE / DARK INTERLUDE
+═══════════════════════════════════════════════════════════ -->
+<div class="bg-ink py-24 px-6 md:px-12 overflow-hidden reveal">
+  <div class="max-w-screen-xl mx-auto">
+    <div class="pull-quote text-paper max-w-4xl">
+      "Markets reward those who prepare, not those who react. Our job is to ensure you are always three moves ahead."
+    </div>
+    <div class="font-mono text-xs text-ash mt-8" style="letter-spacing:0.15em">— Hiroshi Tanaka, Chief Investment Officer</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MISSION & VISION
+═══════════════════════════════════════════════════════════ -->
+<section id="mission" class="max-w-screen-xl mx-auto px-6 md:px-12 py-28">
+  <div class="section-label mb-4 reveal">03 &nbsp;/&nbsp; Philosophy</div>
+  <hr class="rule mb-16 reveal">
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24">
+    <!-- Mission -->
+    <div class="reveal">
+      <div class="font-mono text-xs text-ash mb-6 tracking-widest uppercase">Mission</div>
+      <h3 class="font-display text-3xl md:text-4xl mb-6 leading-tight">
+        To democratise<br/>
+        <em style="color:#c8302a">institutional-grade</em><br/>
+        financial intelligence.
+      </h3>
+      <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.04em">
+        Kodo Capital was founded on the belief that sophisticated financial strategy should not be the exclusive domain of bulge-bracket banks. We bring the rigour of a global institution to every client relationship — regardless of scale.
+      </p>
+    </div>
+
+    <!-- Vision -->
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="font-mono text-xs text-ash mb-6 tracking-widest uppercase">Vision</div>
+      <h3 class="font-display text-3xl md:text-4xl mb-6 leading-tight">
+        The leading APAC<br/>
+        <em style="color:#c8302a">precision finance</em><br/>
+        partner by 2030.
+      </h3>
+      <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.04em">
+        We envision a future where every investor — individual or institutional — has access to transparent, data-driven, conflict-free financial guidance. By 2030, we aim to serve clients across 20 markets with ₱500B AUM.
+      </p>
+    </div>
+  </div>
+
+  <!-- Core values row -->
+  <div class="mt-24 reveal">
+    <div class="section-label mb-8">Core Values</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <div class="text-red font-mono text-xs mb-2">I</div>
+        <div class="font-display text-xl mb-2">Integrity</div>
+        <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.03em">Fiduciary duty above all. We earn trust through consistency, not charisma.</p>
+      </div>
+      <div>
+        <div class="text-red font-mono text-xs mb-2">II</div>
+        <div class="font-display text-xl mb-2">Precision</div>
+        <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.03em">Every basis point matters. We are obsessive about data, process, and outcome quality.</p>
+      </div>
+      <div>
+        <div class="text-red font-mono text-xs mb-2">III</div>
+        <div class="font-display text-xl mb-2">Clarity</div>
+        <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.03em">No jargon. No obfuscation. Clear communication is a form of respect for our clients.</p>
+      </div>
+      <div>
+        <div class="text-red font-mono text-xs mb-2">IV</div>
+        <div class="font-display text-xl mb-2">Adaptability</div>
+        <p class="font-mono text-xs text-ash leading-loose" style="letter-spacing:0.03em">Markets evolve. Our strategies, tools, and teams evolve with them — proactively.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════════════════════ -->
+<section id="faq" class="bg-cream py-28 px-6 md:px-12">
+  <div class="max-w-screen-xl mx-auto">
+    <div class="section-label mb-4 reveal">04 &nbsp;/&nbsp; FAQ</div>
+    <h2 class="font-display text-ink mb-16 reveal" style="font-size:clamp(2.2rem,5vw,4rem); line-height:1.05;">
+      Frequently Asked<br/>Questions
+    </h2>
+
+    <div class="max-w-3xl" id="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>Who can become a Kodo Capital client?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">We work with high-net-worth individuals (minimum ₱10M in investable assets), family offices, corporations, and institutional entities. For our Research Intelligence subscription, there is no minimum — it is open to any accredited investor or finance professional.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.05s">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>Is Kodo Capital regulated?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">Yes. Kodo Capital is registered with the Securities and Exchange Commission (SEC) of the Philippines, the Monetary Authority of Singapore (MAS), and operates under the applicable securities laws in each jurisdiction we serve. Copies of our registration certificates are available upon request.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.1s">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>How do you charge for your services?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">Our wealth management and institutional mandates are billed on an AUM-based fee structure (typically 0.50%–1.20% per annum), with no performance fees. Corporate advisory engagements are scoped and priced per project. We are transparent about all costs upfront — there are no hidden fees.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.15s">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>What is the KODO Risk Engine?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">The KODO Risk Engine is our proprietary quantitative system that aggregates macro indicators, sector momentum signals, currency volatility, and client-specific risk parameters to generate dynamic portfolio weightings. It has been back-tested on 40 years of APAC data and is updated daily with live market inputs.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.2s">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>How do I access my portfolio as a client?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">Clients receive access to the KODO Client Portal — a bank-grade encrypted platform where you can view real-time valuations, transaction history, performance attribution, and upcoming advisory calls. The portal is accessible on web and mobile, and is audited annually by an independent cybersecurity firm.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.25s">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>Do you offer services outside the Philippines?</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">Absolutely. While our headquarters is in BGC, Manila, we have offices in Singapore and Tokyo, and serve clients across 14 countries in the Asia-Pacific region. Many of our strategies are designed with cross-border exposure in mind, and our team speaks English, Japanese, Mandarin, and Filipino.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     GAME SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="game" class="bg-ink py-28 px-6 md:px-12">
+  <div class="max-w-screen-xl mx-auto">
+    <div class="section-label text-ash mb-4 reveal">05 &nbsp;/&nbsp; The Trading Desk</div>
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+      <h2 class="font-display text-paper reveal" style="font-size:clamp(2rem,5vw,3.5rem); line-height:1.1;">
+        Can You Beat<br/>
+        <em style="color:#c8302a">The Market?</em>
+      </h2>
+      <div class="font-mono text-xs text-ash max-w-sm reveal" style="letter-spacing:0.04em">
+        A real-time stock timing challenge. Watch the price chart form live — buy low, sell high. Hit the target profit before the session closes. One position at a time. No second chances.
+      </div>
+    </div>
+
+    <!-- GAME UI -->
+    <div class="border reveal" style="border-color:#2a2a2a">
+
+      <!-- Event banner -->
+      <div id="g-event-banner" style="display:none; background:#1a0a00; border-bottom:1px solid #c8302a; padding:0.4rem 1.5rem;">
+        <span class="font-mono text-xs" style="color:#c8302a; letter-spacing:0.12em;" id="g-event-text">⚠ MARKET EVENT</span>
+      </div>
+
+      <!-- Status bar row 1: info -->
+      <div class="flex flex-wrap items-center gap-5 px-6 py-3 border-b" style="border-color:#2a2a2a; background:#111">
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">TICKER</div>
+          <div class="font-mono text-paper text-sm font-bold tracking-widest">KDC.MNL</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">PRICE</div>
+          <div class="font-mono text-paper text-sm" id="g-price">—</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">POSITION</div>
+          <div class="font-mono text-sm" id="g-position" style="color:#8a8880">NONE</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">UNREALISED P&L</div>
+          <div class="font-mono text-sm" id="g-pnl" style="color:#8a8880">—</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">REALISED P&L</div>
+          <div class="font-mono text-sm" id="g-realised" style="color:#8a8880">₱0</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">TARGET</div>
+          <div class="font-mono text-sm" style="color:#f5f2ec">+₱500</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">STOP-LOSS</div>
+          <div class="font-mono text-sm" id="g-stoploss" style="color:#8a8880">—</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">LIVES</div>
+          <div class="font-mono text-sm" id="g-lives" style="color:#c8302a">♥ ♥ ♥</div>
+        </div>
+        <div>
+          <div class="section-label text-ash text-xs mb-0.5">SESSION</div>
+          <div class="font-mono text-sm" id="g-timer" style="color:#f5f2ec">90s</div>
+        </div>
+      </div>
+
+      <!-- Status bar row 2: controls -->
+      <div class="flex flex-wrap items-center gap-3 px-6 py-3 border-b" style="border-color:#1a1a1a; background:#0d0d0d">
+        <button id="g-buy-btn" onclick="gameBuy()"
+          class="font-mono text-xs tracking-widest uppercase px-5 py-2 border transition-colors"
+          style="border-color:#4caf7d; color:#4caf7d"
+          onmouseover="this.style.background='#4caf7d';this.style.color='#000'"
+          onmouseout="this.style.background='transparent';this.style.color='#4caf7d'">BUY</button>
+
+        <button id="g-sell-btn" onclick="gameSell()"
+          class="font-mono text-xs tracking-widest uppercase px-5 py-2 border transition-colors"
+          style="border-color:#c8302a; color:#c8302a"
+          onmouseover="this.style.background='#c8302a';this.style.color='#fff'"
+          onmouseout="this.style.background='transparent';this.style.color='#c8302a'">SELL</button>
+
+        <button id="g-pause-btn" onclick="gameTogglePause()"
+          class="font-mono text-xs tracking-widest uppercase px-5 py-2 border transition-colors"
+          style="border-color:#b8a070; color:#b8a070"
+          onmouseover="this.style.background='#b8a070';this.style.color='#000'"
+          onmouseout="this.style.background='transparent';this.style.color='#b8a070'">PAUSE</button>
+
+        <button onclick="gameStart()"
+          class="font-mono text-xs tracking-widest uppercase px-5 py-2 border transition-colors"
+          style="border-color:#3a3835; color:#8a8880"
+          onmouseover="this.style.background='#3a3835';this.style.color='#f5f2ec'"
+          onmouseout="this.style.background='transparent';this.style.color='#8a8880'">RESTART</button>
+
+        <div class="ml-auto font-mono text-xs text-ash" style="letter-spacing:0.08em" id="g-hint">
+          — Open a position to begin trading
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="relative w-full" style="background:#0d0d0d">
+        <canvas id="game-canvas" class="w-full" height="340"></canvas>
+
+        <!-- Main overlay (start / end screens) -->
+        <div id="g-overlay" class="absolute inset-0 flex flex-col items-center justify-center" style="background:rgba(0,0,0,0.88)">
+          <div class="font-display text-paper text-4xl mb-3" id="g-overlay-title">The Trading Desk</div>
+          <div class="font-mono text-xs text-ash mb-8 text-center max-w-sm leading-loose" style="letter-spacing:0.05em" id="g-overlay-body">
+            BUY low, SELL high. Hit <strong style="color:#f5f2ec">+₱500</strong> in 90 seconds.<br/>
+            You have <strong style="color:#c8302a">3 lives</strong> — each stop-loss hit costs one.<br/>
+            Lose all 3 and the session is <strong style="color:#c8302a">terminated</strong>.<br/><br/>
+            <span style="color:#b8a070">Stop-loss triggers at −₱200 per position.</span>
+          </div>
+          <div class="flex gap-4 flex-wrap justify-center">
+            <button onclick="gameStart()" class="btn-primary">Start Session</button>
+          </div>
+        </div>
+
+        <!-- Pause overlay (separate, not the same element) -->
+        <div id="g-pause-overlay" class="absolute inset-0 flex flex-col items-center justify-center" style="display:none; background:rgba(0,0,0,0.75)">
+          <div class="font-display text-paper mb-2" style="font-size:2.5rem;">SESSION PAUSED</div>
+          <div class="font-mono text-ash text-xs mb-8" style="letter-spacing:0.2em; text-transform:uppercase;">Market feed suspended</div>
+          <button onclick="gameTogglePause()" class="btn-primary">Resume</button>
+        </div>
+
+        <!-- Stop-loss flash overlay -->
+        <div id="g-sl-flash" style="display:none; position:absolute; inset:0; background:rgba(200,48,42,0.18); pointer-events:none;"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-6 px-6 py-3 border-t" style="border-color:#2a2a2a; background:#111">
+        <span class="font-mono text-xs flex items-center gap-2" style="color:#4caf7d"><span class="inline-block w-3 h-0.5" style="background:#4caf7d"></span> Price</span>
+        <span class="font-mono text-xs flex items-center gap-2" style="color:#b8a070"><span class="inline-block w-3 h-0.5" style="background:#b8a070"></span> Entry price</span>
+        <span class="font-mono text-xs flex items-center gap-2" style="color:#c8302a"><span class="inline-block w-3 h-0.5" style="background:#c8302a; border-style:dashed"></span> Stop-loss level</span>
+        <span class="font-mono text-xs text-ash" style="letter-spacing:0.04em">→ Stop-loss = −₱200 unrealised. Costs 1 life, closes position.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONTACT / CTA
+═══════════════════════════════════════════════════════════ -->
+<section id="contact" class="max-w-screen-xl mx-auto px-6 md:px-12 py-28">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24 items-start">
+    <div class="reveal">
+      <div class="section-label mb-4">06 &nbsp;/&nbsp; Begin</div>
+      <h2 class="font-display mb-8" style="font-size:clamp(2.2rem,5vw,4rem); line-height:1.05;">
+        Start your<br/>
+        <em style="color:#c8302a">first conversation.</em>
+      </h2>
+      <p class="font-mono text-xs text-ash leading-loose mb-10" style="letter-spacing:0.04em">
+        Every client relationship begins with a discovery call — no obligation, no pitch decks. Just a candid conversation about where you are, and where you want to go.
+      </p>
+      <div class="space-y-3 font-mono text-xs text-ash" style="letter-spacing:0.06em">
+        <div>HQ → BGC, Taguig City, Philippines</div>
+        <div>Singapore → 1 Raffles Place, #20-61</div>
+        <div>Tokyo → Marunouchi 2-chome, Chiyoda</div>
+        <div class="pt-4">kodocapital@gmail.com</div>
+        <div>+63 2 8888 5050</div>
+      </div>
+    </div>
+
+    <!-- Simple contact form (visual) -->
+    <div class="reveal" style="transition-delay:0.1s">
+      <div class="space-y-6">
+        <div>
+          <label class="section-label block mb-2">Full Name</label>
+          <input type="text" placeholder="Your name" class="w-full bg-transparent border-b border-slate py-3 font-mono text-sm focus:outline-none focus:border-red" style="border-color:#3a3835; font-size:0.8rem; letter-spacing:0.04em">
+        </div>
+        <div>
+          <label class="section-label block mb-2">Email</label>
+          <input type="email" placeholder="your@email.com" class="w-full bg-transparent border-b border-slate py-3 font-mono text-sm focus:outline-none focus:border-red" style="border-color:#3a3835; font-size:0.8rem; letter-spacing:0.04em">
+        </div>
+        <div>
+          <label class="section-label block mb-2">Inquiry Type</label>
+          <select class="w-full bg-paper border-b py-3 font-mono text-xs focus:outline-none appearance-none" style="border-color:#3a3835; letter-spacing:0.06em; color:#3a3835">
+            <option>Wealth Management</option>
+            <option>Institutional Mandate</option>
+            <option>Corporate Treasury</option>
+            <option>Private Credit</option>
+            <option>Research Subscription</option>
+          </select>
+        </div>
+        <div>
+          <label class="section-label block mb-2">Message</label>
+          <textarea rows="3" placeholder="Tell us about your goals..." class="w-full bg-transparent border-b border-slate py-3 font-mono text-sm focus:outline-none resize-none" style="border-color:#3a3835; font-size:0.8rem; letter-spacing:0.04em"></textarea>
+        </div>
+        <button class="btn-primary w-full text-center" style="text-align:center; padding-top:1rem; padding-bottom:1rem;">Send Inquiry →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════════ -->
+<footer class="bg-ink border-t" style="border-color:#1e1e1e">
+  <div class="max-w-screen-xl mx-auto px-6 md:px-12 py-12">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+      <div>
+        <div class="font-display text-paper text-2xl mb-2">KODO<span style="color:#c8302a">.</span></div>
+        <div class="font-mono text-xs text-ash" style="letter-spacing:0.1em">Precision Finance &nbsp;·&nbsp; Asia-Pacific</div>
+      </div>
+      <div class="flex flex-wrap gap-8">
+        <a href="#about" class="footer-link">About</a>
+        <a href="#services" class="footer-link">Services</a>
+        <a href="#mission" class="footer-link">Philosophy</a>
+        <a href="#faq" class="footer-link">FAQ</a>
+        <a href="#game" class="footer-link">Game</a>
+        <a href="#contact" class="footer-link">Contact</a>
+      </div>
+    </div>
+    <hr class="mt-10 mb-6" style="border-color:#1e1e1e">
+    <div class="flex flex-col md:flex-row justify-between gap-4">
+      <div class="font-mono text-xs text-ash" style="letter-spacing:0.06em">Ramos, Braulio Luigi P. // UCOS 3-2 // 2026</div>
+      <div class="font-mono text-xs text-ash" style="letter-spacing:0.06em">
+        <a href="#" class="footer-link mr-6">Privacy Policy</a>
+        <a href="#" class="footer-link mr-6">Terms of Use</a>
+        <a href="#" class="footer-link">Disclosures</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+<script>
+// ── SCROLL REVEAL ──────────────────────────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ── COUNT-UP STATS ─────────────────────────────────────────────
+const targets = { stat1: 48, stat2: 340, stat3: 18, stat4: 14 };
+function animateCount(id, target, duration = 1600) {
+  const el = document.getElementById(id);
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const progress = Math.min((ts - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(ease * target);
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      Object.entries(targets).forEach(([id, val]) => animateCount(id, val));
+      statsObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+statsObserver.observe(document.getElementById('stat1').parentElement);
+
+// ── FAQ ACCORDION ──────────────────────────────────────────────
+function toggleFaq(qEl) {
+  const answer = qEl.nextElementSibling;
+  const icon = qEl.querySelector('.faq-icon');
+  const isOpen = answer.classList.contains('open');
+  // close all
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotated'));
+  if (!isOpen) {
+    answer.classList.add('open');
+    icon.classList.add('rotated');
+  }
+}
+
+// ── GAME ───────────────────────────────────────────────────────
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() { canvas.width = canvas.offsetWidth; }
+resizeCanvas();
+window.addEventListener('resize', () => { resizeCanvas(); });
+
+// ── Constants ──────────────────────────────────────────────────
+const TARGET       = 500;
+const STOP_LOSS    = -200;   // unrealised loss that triggers auto-close
+const MAX_LIVES    = 3;
+const SESSION_TIME = 90;
+
+// ── State ──────────────────────────────────────────────────────
+let gameState = 'idle'; // idle | running | paused | won | lost
+let prices      = [];
+let currentPrice= 100;
+let buyPrice    = null;
+let totalPnl    = 0;
+let lives       = MAX_LIVES;
+let timeLeft    = SESSION_TIME;
+let timerInterval  = null;
+let frameId        = null;
+let tick           = 0;
+let drift          = 0;
+let volatilityMult = 1;    // bumped during market events
+let activeEvent    = null; // { label, ticksLeft }
+let slFlashTick    = 0;    // stop-loss flash counter
+
+// ── Market events ──────────────────────────────────────────────
+const EVENTS = [
+  { label: '⚠ BREAKING: Central bank rate decision — extreme volatility expected', mult: 3.2 },
+  { label: '⚠ FLASH CRASH: Algo sell-off detected across APAC exchanges',          mult: 4.0 },
+  { label: '⚠ EARNINGS BEAT: KDC.MNL surges on strong quarterly results',          mult: 2.5 },
+  { label: '⚠ GEOPOLITICAL RISK: Regional tensions spike market uncertainty',      mult: 3.0 },
+  { label: '⚠ MARGIN CALL CASCADE: Forced liquidations across futures market',     mult: 3.8 },
+  { label: '⚠ CIRCUIT BREAKER: Exchange halted 10s — liquidity frozen',            mult: 0   },
+];
+
+// ── Price generation ───────────────────────────────────────────
+function genNextPrice(prev) {
+  const v = volatilityMult;
+  drift += (Math.random() - 0.51) * 0.55 * v;
+  drift *= 0.91;
+  const shock = Math.random() < 0.035 ? (Math.random() - 0.5) * 10 * v : 0;
+  let next = prev + drift + shock;
+  if (next > 185) drift -= 2.5;
+  if (next < 45)  drift += 2.5;
+  return Math.max(40, Math.min(200, next));
+}
+
+// ── Lives display ──────────────────────────────────────────────
+function renderLives() {
+  const el = document.getElementById('g-lives');
+  let s = '';
+  for (let i = 0; i < MAX_LIVES; i++) s += i < lives ? '<span style="color:#c8302a">♥</span> ' : '<span style="color:#3a3835">♡</span> ';
+  el.innerHTML = s.trim();
+}
+
+// ── Game start ─────────────────────────────────────────────────
+function gameStart() {
+  clearInterval(timerInterval);
+  cancelAnimationFrame(frameId);
+  prices       = [];
+  currentPrice = 100 + (Math.random() - 0.5) * 20;
+  buyPrice     = null;
+  totalPnl     = 0;
+  lives        = MAX_LIVES;
+  timeLeft     = SESSION_TIME;
+  tick         = 0;
+  drift        = 0;
+  volatilityMult = 1;
+  activeEvent  = null;
+  slFlashTick  = 0;
+  gameState    = 'running';
+
+  document.getElementById('g-overlay').style.display = 'none';
+  document.getElementById('g-pause-overlay').style.display = 'none';
+  document.getElementById('g-event-banner').style.display = 'none';
+  document.getElementById('g-sl-flash').style.display = 'none';
+  document.getElementById('g-pause-btn').textContent = 'PAUSE';
+  renderLives();
+  updateUI();
+
+  timerInterval = setInterval(() => {
+    if (gameState !== 'running') return;
+    timeLeft--;
+    const el = document.getElementById('g-timer');
+    el.textContent = timeLeft + 's';
+    el.style.color = timeLeft <= 10 ? '#c8302a' : '#f5f2ec';
+
+    // Random market event every ~20s
+    if (!activeEvent && timeLeft > 5 && Math.random() < 0.06) triggerEvent();
+
+    if (timeLeft <= 0) {
+      if (buyPrice !== null) { // force-close open position at session end
+        const profit = (currentPrice - buyPrice) * 100;
+        totalPnl += profit;
+        buyPrice = null;
+      }
+      gameOver(totalPnl >= TARGET ? 'win' : 'lose_time');
+    }
+  }, 1000);
+
+  loop();
+}
+
+// ── Pause / Resume ─────────────────────────────────────────────
+function gameTogglePause() {
+  if (gameState === 'running') {
+    gameState = 'paused';
+    clearInterval(timerInterval);
+    cancelAnimationFrame(frameId);
+    document.getElementById('g-pause-overlay').style.display = 'flex';
+    document.getElementById('g-pause-btn').textContent = 'RESUME';
+  } else if (gameState === 'paused') {
+    gameState = 'running';
+    document.getElementById('g-pause-overlay').style.display = 'none';
+    document.getElementById('g-pause-btn').textContent = 'PAUSE';
+    // Restart timer
+    timerInterval = setInterval(() => {
+      if (gameState !== 'running') return;
+      timeLeft--;
+      const el = document.getElementById('g-timer');
+      el.textContent = timeLeft + 's';
+      el.style.color = timeLeft <= 10 ? '#c8302a' : '#f5f2ec';
+      if (!activeEvent && timeLeft > 5 && Math.random() < 0.06) triggerEvent();
+      if (timeLeft <= 0) {
+        if (buyPrice !== null) { const profit = (currentPrice - buyPrice) * 100; totalPnl += profit; buyPrice = null; }
+        gameOver(totalPnl >= TARGET ? 'win' : 'lose_time');
+      }
+    }, 1000);
+    loop();
+  }
+}
+
+// ── Market event trigger ───────────────────────────────────────
+function triggerEvent() {
+  const e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  activeEvent = { label: e.label, mult: e.mult, ticksLeft: 180 };
+  volatilityMult = e.mult || 1;
+  const banner = document.getElementById('g-event-banner');
+  document.getElementById('g-event-text').textContent = e.label;
+  banner.style.display = 'block';
+  // Circuit breaker: freeze price movement
+  if (e.mult === 0) {
+    volatilityMult = 0;
+    setTimeout(() => { volatilityMult = 1; activeEvent = null; banner.style.display = 'none'; }, 3000);
+  }
+}
+
+// ── Stop-loss check ────────────────────────────────────────────
+function checkStopLoss() {
+  if (buyPrice === null) return;
+  const unrealised = (currentPrice - buyPrice) * 100;
+  if (unrealised <= STOP_LOSS) {
+    // Trigger stop-loss
+    totalPnl += unrealised;
+    buyPrice = null;
+    lives--;
+    renderLives();
+    triggerSLFlash();
+    updateUI();
+    if (lives <= 0) {
+      gameOver('lose_sl');
+    }
+  }
+}
+
+function triggerSLFlash() {
+  const flash = document.getElementById('g-sl-flash');
+  flash.style.display = 'block';
+  slFlashTick = 12;
+}
+
+// ── Main loop ──────────────────────────────────────────────────
+function loop() {
+  if (gameState !== 'running') return;
+  tick++;
+
+  // Advance event countdown
+  if (activeEvent && activeEvent.mult !== 0) {
+    activeEvent.ticksLeft--;
+    if (activeEvent.ticksLeft <= 0) {
+      activeEvent = null;
+      volatilityMult = 1;
+      document.getElementById('g-event-banner').style.display = 'none';
+    }
+  }
+
+  // Stop-loss flash countdown
+  if (slFlashTick > 0) {
+    slFlashTick--;
+    if (slFlashTick === 0) document.getElementById('g-sl-flash').style.display = 'none';
+  }
+
+  if (tick % 3 === 0 && volatilityMult !== 0) {
+    currentPrice = genNextPrice(currentPrice);
+    prices.push(currentPrice);
+    if (prices.length > canvas.width) prices.shift();
+    checkStopLoss();
+  }
+
+  draw();
+  frameId = requestAnimationFrame(loop);
+}
+
+// ── Draw ───────────────────────────────────────────────────────
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#161616';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < H; i += 40)  { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(W,i); ctx.stroke(); }
+  for (let i = 0; i < W; i += 100) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
+
+  if (prices.length < 2) return;
+
+  const minP  = Math.min(...prices) - 8;
+  const maxP  = Math.max(...prices) + 8;
+  const range = maxP - minP || 1;
+  const toY   = p => H - 24 - ((p - minP) / range) * (H - 48);
+  const toX   = i => (i / (prices.length - 1)) * W;
+
+  // Stop-loss line (if position open)
+  if (buyPrice !== null) {
+    const slPrice = buyPrice + STOP_LOSS / 100;
+    const sly = toY(slPrice);
+    ctx.strokeStyle = '#c8302a';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(0, sly); ctx.lineTo(W, sly); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#c8302a';
+    ctx.font = '9px Space Mono, monospace';
+    ctx.fillText('SL ₱' + slPrice.toFixed(2), 6, sly + 12);
+  }
+
+  // Entry price line
+  if (buyPrice !== null) {
+    const by = toY(buyPrice);
+    ctx.strokeStyle = '#b8a070';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b8a070';
+    ctx.font = '9px Space Mono, monospace';
+    ctx.fillText('ENTRY ₱' + buyPrice.toFixed(2), 6, by - 5);
+  }
+
+  // Price area gradient
+  const unrealisedNow = buyPrice !== null ? (currentPrice - buyPrice) * 100 : 0;
+  const lineColor = buyPrice !== null ? (unrealisedNow >= 0 ? '#4caf7d' : '#c8302a') : '#4caf7d';
+
+  ctx.beginPath();
+  ctx.moveTo(toX(0), H);
+  for (let i = 0; i < prices.length; i++) ctx.lineTo(toX(i), toY(prices[i]));
+  ctx.lineTo(toX(prices.length - 1), H);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, lineColor === '#4caf7d' ? 'rgba(76,175,125,0.15)' : 'rgba(200,48,42,0.12)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Price line
+  ctx.beginPath();
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < prices.length; i++) i === 0 ? ctx.moveTo(toX(i), toY(prices[i])) : ctx.lineTo(toX(i), toY(prices[i]));
+  ctx.stroke();
+
+  // Current dot
+  const lx = toX(prices.length - 1), ly = toY(prices[prices.length - 1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+  ctx.fillStyle = lineColor; ctx.fill();
+
+  // Price label
+  ctx.fillStyle = '#f5f2ec';
+  ctx.font = 'bold 11px Space Mono, monospace';
+  const labelX = Math.min(lx + 8, W - 90);
+  ctx.fillText('₱' + currentPrice.toFixed(2), labelX, ly - 8);
+
+  // Unrealised P&L on canvas
+  if (buyPrice !== null) {
+    ctx.font = 'bold 12px Space Mono, monospace';
+    ctx.fillStyle = unrealisedNow >= 0 ? '#4caf7d' : '#c8302a';
+    ctx.fillText((unrealisedNow >= 0 ? '+' : '') + '₱' + unrealisedNow.toFixed(0) + ' unrealised', 12, 22);
+    // Warning if close to stop-loss
+    const slDist = unrealisedNow - STOP_LOSS;
+    if (slDist < 50) {
+      ctx.font = '10px Space Mono, monospace';
+      ctx.fillStyle = '#c8302a';
+      ctx.fillText('⚠ NEAR STOP-LOSS', 12, 38);
+    }
+  }
+
+  // Session P&L top-right
+  ctx.font = '10px Space Mono, monospace';
+  ctx.fillStyle = totalPnl >= 0 ? '#4caf7d' : '#c8302a';
+  ctx.textAlign = 'right';
+  ctx.fillText('Session: ' + (totalPnl >= 0 ? '+' : '') + '₱' + totalPnl.toFixed(0), W - 10, 20);
+  ctx.textAlign = 'left';
+}
+
+// ── Buy / Sell ─────────────────────────────────────────────────
+function gameBuy() {
+  if (gameState !== 'running' || buyPrice !== null) return;
+  buyPrice = currentPrice;
+  document.getElementById('g-hint').textContent = '→ Position open — SELL to close or wait for stop-loss at −₱200';
+  updateUI();
+}
+
+function gameSell() {
+  if (gameState !== 'running' || buyPrice === null) return;
+  const profit = (currentPrice - buyPrice) * 100;
+  totalPnl += profit;
+  buyPrice = null;
+  document.getElementById('g-hint').textContent = profit >= 0
+    ? '✓ Closed +₱' + profit.toFixed(0) + ' — well timed'
+    : '✕ Closed −₱' + Math.abs(profit).toFixed(0) + ' — cut your losses';
+  updateUI();
+  if (totalPnl >= TARGET) gameOver('win');
+}
+
+// ── UI update ──────────────────────────────────────────────────
+function updateUI() {
+  document.getElementById('g-price').textContent = '₱' + currentPrice.toFixed(2);
+
+  if (buyPrice !== null) {
+    const u = (currentPrice - buyPrice) * 100;
+    document.getElementById('g-position').textContent = 'LONG @ ₱' + buyPrice.toFixed(2);
+    document.getElementById('g-position').style.color = '#b8a070';
+    document.getElementById('g-pnl').textContent = (u >= 0 ? '+' : '') + '₱' + u.toFixed(0);
+    document.getElementById('g-pnl').style.color = u >= 0 ? '#4caf7d' : '#c8302a';
+    const slPrice = buyPrice + STOP_LOSS / 100;
+    document.getElementById('g-stoploss').textContent = '₱' + slPrice.toFixed(2);
+    document.getElementById('g-stoploss').style.color = '#c8302a';
+  } else {
+    document.getElementById('g-position').textContent = 'NONE';
+    document.getElementById('g-position').style.color = '#8a8880';
+    document.getElementById('g-pnl').textContent = '—';
+    document.getElementById('g-pnl').style.color = '#8a8880';
+    document.getElementById('g-stoploss').textContent = '—';
+    document.getElementById('g-stoploss').style.color = '#8a8880';
+  }
+
+  document.getElementById('g-realised').textContent = (totalPnl >= 0 ? '+' : '') + '₱' + totalPnl.toFixed(0);
+  document.getElementById('g-realised').style.color = totalPnl > 0 ? '#4caf7d' : totalPnl < 0 ? '#c8302a' : '#8a8880';
+}
+
+// ── Game Over ──────────────────────────────────────────────────
+function gameOver(reason) {
+  gameState = reason === 'win' ? 'won' : 'lost';
+  clearInterval(timerInterval);
+  cancelAnimationFrame(frameId);
+  document.getElementById('g-pause-overlay').style.display = 'none';
+
+  const overlay = document.getElementById('g-overlay');
+  const title   = document.getElementById('g-overlay-title');
+  const body    = document.getElementById('g-overlay-body');
+  overlay.style.display = 'flex';
+
+  if (reason === 'win') {
+    title.textContent = '✓ TARGET REACHED';
+    title.style.color = '#4caf7d';
+    body.innerHTML = `
+      Session closed with a profit.<br/>
+      Final P&L: <strong style="color:#4caf7d">+₱${totalPnl.toFixed(0)}</strong><br/>
+      Lives remaining: ${lives}/${MAX_LIVES}<br/><br/>
+      <span style="color:#b8a070">You have the instincts of a Kodo Capital trader.</span>`;
+  } else if (reason === 'lose_sl') {
+    title.textContent = '✕ MARGIN CALL';
+    title.style.color = '#c8302a';
+    body.innerHTML = `
+      All three positions were stopped out.<br/>
+      Your account has been <strong style="color:#c8302a">liquidated</strong>.<br/>
+      Final P&L: <strong style="color:#c8302a">₱${totalPnl.toFixed(0)}</strong><br/><br/>
+      <span style="color:#8a8880">The market took everything. Risk management is everything.</span>`;
+  } else {
+    const short = TARGET - totalPnl;
+    title.textContent = '✕ SESSION EXPIRED';
+    title.style.color = '#c8302a';
+    body.innerHTML = `
+      Time ran out. You needed <strong style="color:#f5f2ec">₱${short.toFixed(0)} more</strong>.<br/>
+      Final P&L: <strong style="${totalPnl >= 0 ? 'color:#4caf7d' : 'color:#c8302a'}">${totalPnl >= 0 ? '+' : ''}₱${totalPnl.toFixed(0)}</strong><br/><br/>
+      <span style="color:#8a8880">The market humbles everyone. Try again.</span>`;
+  }
+}
+
+// ── Continuous UI refresh ──────────────────────────────────────
+setInterval(() => {
+  if (gameState !== 'running') return;
+  updateUI();
+}, 120);
+</script>
+</body>
+</html>
